@@ -1,0 +1,2318 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3a5382">
+<title>YΛKΞN - Quản lý & Bán hàng</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --brand-dark: #283b5e;
+  --brand-main: #4a6596;
+  --brand-blue: #14537d;
+  --brand-soft: #9fb2d4;
+  --brand-tint: #e4ebf5;
+  --group-fill: #cfe0f5;
+  --brand-grad: linear-gradient(135deg, #14537d 0%, #4d699c 55%, #7c94c2 100%);
+  --header-grad: linear-gradient(115deg, #104569 0%, #3d588a 48%, #6a85b6 82%, #8da3c9 100%);
+
+  --bg: #eaf0f7;
+  --card: #ffffff;
+  --ink: #0f1b2b;
+  --muted: #47586e;
+  --line: #c7d5e6;
+
+  --danger-bg: #fef2f2;
+  --danger-ink: #b91c1c;
+  --shadow: 0 8px 24px rgba(20, 83, 125, 0.1);
+  --shadow-hover: 0 12px 28px rgba(20, 83, 125, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+header {
+  background: var(--header-grad);
+  color: #fff;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-shadow: 0 4px 20px rgba(20, 56, 105, 0.24);
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 850;
+  flex: 1;
+  text-align: center;
+  letter-spacing: 2.5px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.brand small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: 1.2px;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+}
+
+.workspace-badge {
+  background: rgba(16, 36, 66, 0.28);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #fff;
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.menuBtn {
+  background: rgba(16, 36, 66, 0.24);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.15s;
+}
+.menuBtn:hover { background: rgba(16, 36, 66, 0.36); }
+.menuBtn:active { transform: scale(0.95); }
+
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(285px, 82vw);
+  background: linear-gradient(180deg, #103754 0%, #253b63 60%, #375180 100%);
+  color: #fff;
+  z-index: 20;
+  padding: 22px 18px;
+  transform: translateX(-105%);
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 20px 60px rgba(15, 34, 64, 0.42);
+}
+.sidebar.open { transform: translateX(0); }
+
+.sidehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding: 0 6px;
+}
+.sidebrand { font-size: 22px; font-weight: 850; letter-spacing: 2.5px; }
+
+.closeBtn {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 0;
+  border-radius: 9px;
+  font-size: 20px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.closeBtn:hover { background: rgba(255, 255, 255, 0.24); }
+
+.tab {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  gap: 12px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: #d6e2f2;
+  padding: 13px 14px;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 6px 0;
+  transition: all 0.2s ease;
+}
+.tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.tab.active {
+  background: linear-gradient(135deg, #4f6da3 0%, #6a85b6 100%);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+  border-left: 3px solid #bac8e0;
+}
+.tab .menuIcon { width: 22px; text-align: center; opacity: 0.92; }
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 43, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 19;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.scrim.show { opacity: 1; pointer-events: auto; }
+
+/* --- HIỆU ỨNG SLIDE CHUYỂN TRANG MƯỢT MÀ --- */
+.wrap {
+  max-width: 1080px;
+  margin: auto;
+  padding: 24px 20px;
+  overflow-x: clip;
+}
+
+.pages-stage {
+  position: relative;
+  width: 100%;
+}
+
+.page {
+  display: none;
+  will-change: transform, opacity;
+}
+.page.active {
+  display: block;
+}
+.page.is-sliding {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+@keyframes slideInFromRight {
+  from { opacity: 0.35; transform: translate3d(38%, 0, 0); }
+  to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+}
+@keyframes slideOutToLeft {
+  from { opacity: 1;    transform: translate3d(0, 0, 0); }
+  to   { opacity: 0;    transform: translate3d(-38%, 0, 0); }
+}
+@keyframes slideInFromLeft {
+  from { opacity: 0.35; transform: translate3d(-38%, 0, 0); }
+  to   { opacity: 1;    transform: translate3d(0, 0, 0); }
+}
+@keyframes slideOutToRight {
+  from { opacity: 1;    transform: translate3d(0, 0, 0); }
+  to   { opacity: 0;    transform: translate3d(38%, 0, 0); }
+}
+
+.anim-in-right {
+  animation: slideInFromRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-out-left {
+  animation: slideOutToLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-in-left {
+  animation: slideInFromLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.anim-out-right {
+  animation: slideOutToRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.intro h1 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--brand-dark);
+  letter-spacing: -0.01em;
+}
+.intro p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.imported-file-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #e0f2fe;
+  border: 1px solid #7dd3fc;
+  color: #0369a1;
+  font-size: 13px;
+  font-weight: 700;
+  word-break: break-all;
+}
+.imported-file-note[hidden] {
+  display: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 15px;
+}
+.stat, .panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+.stat {
+  padding: 18px;
+  min-width: 0;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+.stat span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+}
+.stat strong {
+  display: block;
+  font-size: 24px;
+  margin-top: 6px;
+  color: var(--brand-blue);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.panel { padding: 20px; margin-bottom: 15px; }
+.panel h2 {
+  font-size: 16.5px;
+  margin: 0 0 16px;
+  color: var(--brand-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.panel-head h2 { margin: 0; }
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.count-pill {
+  background: var(--brand-tint);
+  color: var(--brand-blue);
+  border: 1px solid #c5d5e8;
+  padding: 4px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.io-btn-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* --- DASHBOARD CIRCLE & WAVE STYLES --- */
+.dash-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+/* 1. Vòng tròn Sóng nước (Liquid Wave Sphere) */
+.wave-panel {
+  background: linear-gradient(155deg, #0e3857 0%, #1d4973 55%, #375c8f 100%);
+  color: #fff;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.wave-panel h2 {
+  color: #fff;
+  margin: 0;
+  font-size: 16px;
+}
+.wave-badge {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.wave-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 6px;
+}
+.wave-circle {
+  position: relative;
+  width: 218px;
+  height: 218px;
+  border-radius: 50%;
+  background: rgba(8, 25, 42, 0.42);
+  border: 4px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 0 0 8px rgba(255, 255, 255, 0.06),
+    inset 0 8px 24px rgba(0, 0, 0, 0.35),
+    0 14px 30px rgba(7, 22, 38, 0.4);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.wave-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--wave-level, 62%);
+  min-height: 28%;
+  max-height: 86%;
+  transition: height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+.wave-layer {
+  position: absolute;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  border-radius: 43%;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.58) 0%, rgba(14, 165, 233, 0.85) 100%);
+  top: -12px;
+  animation: waveSpin 7s linear infinite;
+}
+.wave-layer.wave-back {
+  border-radius: 40%;
+  background: linear-gradient(180deg, rgba(34, 197, 94, 0.42) 0%, rgba(20, 184, 166, 0.65) 100%);
+  top: -18px;
+  animation: waveSpinReverse 10.5s linear infinite;
+}
+@keyframes waveSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes waveSpinReverse {
+  0% { transform: rotate(360deg); }
+  100% { transform: rotate(0deg); }
+}
+.wave-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 0 14px;
+  text-shadow: 0 2px 8px rgba(8, 22, 38, 0.55);
+}
+.wave-label {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.86);
+  font-weight: 700;
+}
+.wave-value {
+  font-size: 20.5px;
+  font-weight: 850;
+  margin: 4px 0 3px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.wave-sub {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #bae6fd;
+  font-variant-numeric: tabular-nums;
+}
+.wave-footer-pills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+.wave-mini-stat {
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  padding: 9px 11px;
+  text-align: center;
+}
+.wave-mini-stat span {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.wave-mini-stat strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 2. Biểu đồ Tròn Donut Tỷ Trọng */
+.donut-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 6px 0 14px;
+  flex-wrap: wrap;
+}
+.donut-ring {
+  position: relative;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  background: conic-gradient(#16a34a 0% 50%, #d97706 50% 100%);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 24px rgba(20, 83, 125, 0.14);
+  flex-shrink: 0;
+  transition: background 0.45s ease;
+}
+.donut-hole {
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 2px 8px rgba(15, 27, 43, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+}
+.donut-hole span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.donut-hole strong {
+  font-size: 16px;
+  font-weight: 850;
+  color: var(--brand-dark);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.donut-legend {
+  flex: 1;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.legend-item {
+  background: #f6f9fe;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--brand-dark);
+}
+.legend-money {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brand-blue);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.legend-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.crop-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.crop-box {
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 12px;
+  background: #f8fbff;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.crop-box:hover {
+  border-color: var(--brand-soft);
+  transform: translateY(-1px);
+}
+.crop-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.crop-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 750;
+  font-size: 14px;
+  color: var(--brand-dark);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot.durian { background: #16a34a; }
+.dot.coffee { background: #d97706; }
+
+.crop-pct {
+  font-size: 12px;
+  font-weight: 750;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+.crop-pct.durian { background: #dcfce7; color: #15803d; }
+.crop-pct.coffee { background: #fef3c7; color: #b45309; }
+
+.crop-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 12.5px;
+  padding: 3px 0;
+  color: var(--muted);
+}
+.crop-metric strong {
+  color: var(--ink);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.crop-link {
+  margin-top: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+/* 3. Vòng tròn phân loại Sầu riêng */
+.durian-split-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.split-circle-card {
+  background: #f8fbff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mini-donut {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand-blue) 0% 0%, #dbe6f4 0% 100%);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.mini-donut span {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--brand-dark);
+  font-variant-numeric: tabular-nums;
+}
+.split-info {
+  min-width: 0;
+  flex: 1;
+}
+.split-info strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--brand-dark);
+  margin-bottom: 2px;
+}
+.split-info .split-money {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brand-blue);
+  font-variant-numeric: tabular-nums;
+}
+.split-info .split-kg {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.badge-crop {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.badge-crop.durian { background: #dcfce7; color: #15803d; }
+.badge-crop.coffee { background: #fef3c7; color: #b45309; }
+
+.dash-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pill-btn {
+  border: 1px solid var(--line);
+  background: #f8fbff;
+  color: var(--muted);
+  padding: 5px 12px;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pill-btn:hover { background: var(--brand-tint); color: var(--brand-dark); }
+.pill-btn.active {
+  background: var(--brand-blue);
+  color: #fff;
+  border-color: var(--brand-blue);
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.filter-bar label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+.filter-bar select {
+  flex: 1;
+  min-width: 180px;
+  max-width: 280px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #fbfdfe;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.filter-bar select:focus {
+  background: #fff;
+  border-color: var(--brand-main);
+  box-shadow: 0 0 0 3px rgba(74, 101, 150, 0.18);
+}
+
+.filter-result-box {
+  background: #f3f7fc;
+  border: 1px solid #bdd0e6;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.filter-result-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  margin-bottom: 8px;
+}
+.filter-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.filter-result-item {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+.filter-result-item span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.filter-result-item strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16.5px;
+  color: var(--brand-blue);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #36475c;
+  margin-bottom: 6px;
+}
+.field input, .field select, .field textarea {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 13px;
+  background: #fbfdfe;
+  font: inherit;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  background: #fff;
+  border-color: var(--brand-main);
+  box-shadow: 0 0 0 3.5px rgba(74, 101, 150, 0.2);
+}
+.field input[readonly] {
+  background: var(--brand-tint);
+  border-color: #b4c7de;
+  color: var(--brand-blue);
+  font-weight: 700;
+}
+
+/* Bố cục 2 cột ngang hàng cho Đơn giá và Loại hàng ở trang Bán Sầu Riêng */
+.durian-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.durian-bottom-row .field label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+.btn {
+  border: 0;
+  border-radius: 11px;
+  padding: 11px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 9px;
+}
+.btn:active { transform: scale(0.97); }
+
+.primary {
+  background: var(--brand-grad);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(20, 83, 125, 0.28);
+}
+.primary:hover {
+  background: linear-gradient(135deg, #0f3f61 0%, #3d588a 60%, #6a85b6 100%);
+  box-shadow: 0 6px 16px rgba(20, 83, 125, 0.36);
+}
+
+.secondary {
+  background: var(--brand-tint);
+  color: var(--brand-dark);
+  border: 1px solid #b5c7de;
+}
+.secondary:hover { background: #d5e1f0; }
+
+.danger {
+  background: var(--danger-bg);
+  color: var(--danger-ink);
+  border: 1px solid #fecaca;
+}
+.danger:hover { background: #fee2e2; }
+
+.plain {
+  background: #e9eff5;
+  color: #36475c;
+  border: 1px solid #c5d3e3;
+}
+.plain:hover { background: #dae3ed; }
+
+.tablewrap {
+  overflow: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+table { width: 100%; border-collapse: collapse; min-width: 620px; }
+th, td {
+  text-align: left;
+  padding: 6px 6px;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  background: var(--brand-tint);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--brand-dark);
+}
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: #c4d9f3; }
+td small { color: var(--muted); }
+
+/* Tô màu riêng cho từng mốc dòng thứ 5, 10, 15... */
+.sales-table tbody tr.row-step-5 {
+  background: var(--group-fill);
+}
+.sales-table tbody tr.row-step-5:hover {
+  background: #c4d9f3;
+}
+
+.rowactions { display: flex; gap: 6px; }
+.rowactions button {
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 36px 16px;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  padding: 18px 12px 24px;
+}
+
+.toast-box {
+  position: fixed;
+  top: 79px;
+  right: 16px;
+  left: 16px;
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: #183456e6;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  border-left: 4px solid var(--brand-soft);
+  box-shadow: 0 10px 25px rgba(13, 27, 44, 0.2980392156862745);
+  animation: slideIn 0.25s ease;
+  max-width: 100%;
+}
+.toast.error {
+  background: #991b1b;
+  border-left-color: #ffbdbdf5;
+}
+@keyframes slideIn { 
+  from { transform: translateY(-15px); opacity: 0; } 
+  to { transform: translateY(0); opacity: 1; } 
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 27, 43, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 100;
+  display: none;
+  place-items: center;
+  padding: 16px;
+}
+.modal-overlay.open { display: grid; }
+.modal-card {
+  background: #fff;
+  border-radius: 18px;
+  max-width: 380px;
+  width: 100%;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(15, 27, 43, 0.28);
+  border: 1px solid var(--line);
+}
+.modal-card h3 { margin: 0 0 8px; font-size: 18px; color: var(--ink); }
+.modal-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 860px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .dash-hero-grid { grid-template-columns: 1fr; }
+  .durian-split-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  header { padding: 5px 16px; }
+  .toast-box { top: 60px; }
+  .wrap { padding: 15px 12px; }
+  .intro { align-items: flex-start; flex-direction: column; margin-bottom: 14px; }
+  .intro h1 { font-size: 21px; }
+  .stats { gap: 10px; }
+  .stat { padding: 13px 12px; border-radius: 14px; }
+  .stat span { font-size: 12px; }
+  .stat strong { font-size: 17.5px; margin-top: 4px; }
+  .wave-circle { width: 202px; height: 202px; }
+  .wave-value { font-size: 19px; }
+  .crop-cards { grid-template-columns: 1fr; }
+  .filter-result-box { padding: 10px 10px; }
+  .filter-result-grid { gap: 8px; }
+  .filter-result-item { padding: 8px 9px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="menuBtn" id="menuOpen" aria-label="Mở menu">☰</button>
+  <div class="brand">YΛKΞN<small>SMART LIST MANAGEMENT</small></div>
+  <span class="workspace-badge">Workspace</span>
+</header>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidehead">
+    <div class="sidebrand">YΛKΞN</div>
+    <button class="closeBtn" id="menuClose" aria-label="Đóng menu">×</button>
+  </div>
+  <button class="tab active" data-page="manage"><span class="menuIcon">▦</span>QLTHNS-Yaken</button>
+  <button class="tab" data-page="durian"><span class="menuIcon">▣</span>Bán Sầu Riêng</button>
+  <button class="tab" data-page="coffee"><span class="menuIcon">▣</span>Bán Cà Phê</button>
+  <button class="tab" data-page="pepper"><span class="menuIcon">▣</span>Bán Tiêu</button>
+  <button class="tab" data-page="io"><span class="menuIcon">⇄</span>Nhập Xuất Data</button>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<main class="wrap">
+  <div class="pages-stage" id="pagesStage">
+    <!-- 1. DASHBOARD QLTHNS-YAKEN -->
+    <section class="page active" id="page-manage">
+      <div class="intro">
+        <div>
+          <h1>Dashboard QLTHNS-Yaken</h1>
+          <p>Tổng hợp dữ liệu trực tiếp từ Bán Sầu Riêng &amp; Bán Cà Phê.</p>
+        </div>
+      </div>
+
+      <!-- BIỂU ĐỒ HÌNH TRÒN SÓNG NƯỚC & BIỂU ĐỒ TRÒN DONUT -->
+      <section class="dash-hero-grid">
+        <!-- Vòng tròn sóng nước tổng hợp -->
+        <div class="panel wave-panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Tổng Quan Thu Hoạch</h2>
+            <span class="wave-badge" id="dashTotalCodes">0 mã</span>
+          </div>
+
+          <div class="wave-stage">
+            <div class="wave-circle" id="dashWaveCircle">
+              <div class="wave-fill" id="dashWaveFill">
+                <div class="wave-layer wave-back"></div>
+                <div class="wave-layer"></div>
+              </div>
+              <div class="wave-content">
+                <div class="wave-label">Tổng Doanh Thu</div>
+                <div class="wave-value" id="dashTotalMoney">0 ₫</div>
+                <div class="wave-sub" id="dashTotalKg">0 Kg</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wave-footer-pills">
+            <div class="wave-mini-stat">
+              <span>TB / Mã hàng</span>
+              <strong id="dashAvgOrder">0 ₫</strong>
+            </div>
+            <div class="wave-mini-stat">
+              <span>Đơn giá bình quân</span>
+              <strong id="dashAvgPrice">0 ₫/Kg</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ tròn Donut tỷ trọng -->
+        <div class="panel donut-panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Tỷ Trọng Doanh Thu Nông Sản</h2>
+            <span class="count-pill" id="dashSyncStatus">Đồng bộ tự động</span>
+          </div>
+
+          <div class="donut-layout">
+            <div class="donut-ring" id="dashDonutRing">
+              <div class="donut-hole">
+                <span>Sầu riêng</span>
+                <strong id="dashDonutCenterPct">0%</strong>
+              </div>
+            </div>
+
+            <div class="donut-legend">
+              <div class="legend-item">
+                <div class="legend-top">
+                  <span><span class="dot durian"></span> Sầu Riêng</span>
+                  <span class="crop-pct durian" id="dashDurianPctBadge">0%</span>
+                </div>
+                <div class="legend-money" id="dashDurianMoney">0 ₫</div>
+                <div class="legend-sub" id="dashDurianSub">0 Kg · 0 mã hàng</div>
+              </div>
+
+              <div class="legend-item">
+                <div class="legend-top">
+                  <span><span class="dot coffee"></span> Cà Phê</span>
+                  <span class="crop-pct coffee" id="dashCoffeePctBadge">0%</span>
+                </div>
+                <div class="legend-money" id="dashCoffeeMoney">0 ₫</div>
+                <div class="legend-sub" id="dashCoffeeSub">0 Kg · 0 mã hàng</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="crop-cards">
+            <div class="crop-box">
+              <div class="crop-box-head">
+                <div class="crop-title"><span class="dot durian"></span>Sầu Riêng</div>
+                <span class="crop-pct durian" id="dashDurianShare">0%</span>
+              </div>
+              <div class="crop-metric"><span>Sản lượng:</span><strong id="dashDurianKgCard">0 Kg</strong></div>
+              <div class="crop-metric"><span>Giá đang lưu:</span><strong id="dashDurianSavedPrice">0 ₫/Kg</strong></div>
+              <button class="btn secondary crop-link" type="button" data-goto="durian">Mở Bán Sầu Riêng →</button>
+            </div>
+
+            <div class="crop-box">
+              <div class="crop-box-head">
+                <div class="crop-title"><span class="dot coffee"></span>Cà Phê</div>
+                <span class="crop-pct coffee" id="dashCoffeeShare">0%</span>
+              </div>
+              <div class="crop-metric"><span>Sản lượng:</span><strong id="dashCoffeeKgCard">0 Kg</strong></div>
+              <div class="crop-metric"><span>Giá đang lưu:</span><strong id="dashCoffeeSavedPrice">0 ₫/Kg</strong></div>
+              <button class="btn secondary crop-link" type="button" data-goto="coffee">Mở Bán Cà Phê →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VÒNG TRÒN PHÂN LOẠI SẦU RIÊNG -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Chi Tiết Loại Sầu Riêng</h2>
+          <span class="count-pill" id="dashDurianTypeCount">0 mã</span>
+        </div>
+        <div class="durian-split-grid" id="dashDurianTypes"></div>
+      </section>
+
+      <!-- BẢNG TỔNG HỢP GIAO DỊCH -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Nhật Ký Giao Dịch Tổng Hợp</h2>
+          <div class="dash-filter-pills" id="dashCropFilter">
+            <button type="button" class="pill-btn active" data-crop="ALL">Tất cả</button>
+            <button type="button" class="pill-btn" data-crop="durian">Sầu riêng</button>
+            <button type="button" class="pill-btn" data-crop="coffee">Cà phê</button>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <table class="sales-table" style="min-width:640px">
+            <thead>
+              <tr>
+                <th style="width:60px">STT</th>
+                <th>Nông sản</th>
+                <th>Phân loại</th>
+                <th>Số Kg</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="dashTxBody"></tbody>
+          </table>
+        </div>
+        <div id="dashTxEmpty" class="empty">Chưa có dữ liệu từ Bán Sầu Riêng hoặc Bán Cà Phê.</div>
+      </section>
+    </section>
+
+    <!-- 2. TRANG BÁN SẦU RIÊNG -->
+    <section class="page" id="page-durian">
+      <div class="intro">
+        <div>
+          <h1>Bán Sầu Riêng</h1>
+        </div>
+      </div>
+
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+        <div class="stat"><span>Tổng Số Kg</span><strong id="durianTotalKg">0 Kg</strong></div>
+        <div class="stat"><span>Tổng Tiền</span><strong id="durianTotalMoney">0 ₫</strong></div>
+      </div>
+
+      <div class="panel">
+        <h2>Nhập thông tin bán sầu riêng</h2>
+             
+        <div class="field">
+          <label for="durianKg">Số Kg</label>
+          <input type="number" id="durianKg" min="0" step="0.01" placeholder="Nhập số Kg">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="durianAmount">Thành Tiền</label>
+          <input id="durianAmount" readonly placeholder="Tự động tính">
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="durianAdd">＋ Thêm Mã Hàng</button>
+          <button class="btn plain" id="durianCancel" hidden>Hủy Sửa</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+
+        <div class="durian-bottom-row">
+          <div>
+            <div class="field">
+              <label for="durianPrice">Đơn giá / Kg <small style="color:var(--brand-main)">(Nhập 1 lần)</small></label>
+              <input type="text" inputmode="numeric" id="durianPrice" placeholder="Đơn giá / Kg">
+            </div>
+            <div class="actions" style="margin-top:12px">
+              <button class="btn primary" id="durianSavePrice">Lưu Đơn Giá</button>
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label for="durianType">Loại hàng</label>
+              <select id="durianType">
+                <option value="" selected></option>
+                <option value="Hàng Kem">Hàng Kem</option>
+                <option value="Hàng 2 Nhập 1">Hàng 2 Nhập 1</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>DS Bán Sầu Riêng</h2>
+          <span class="count-pill" id="durianCountBadge">0 Mã</span>
+        </div>
+        <div class="panel-head-actions" style="margin-bottom:14px">
+          <button class="btn secondary btn-sm" id="durianExportExcel" hidden>Xuất Excel</button>
+          <button class="btn danger btn-sm" id="durianClearAll" hidden>Xóa Tất Cả</button>
+        </div>
+
+        <div class="filter-bar">
+          <label for="durianFilterType">Lọc hàng:</label>
+          <select id="durianFilterType">
+            <option value="ALL" selected>Tất cả loại hàng</option>
+            <option value="Hàng Kem">Hàng Kem</option>
+            <option value="Hàng 2 Nhập 1">Hàng 2 Nhập 1</option>
+            <option value="__EMPTY__">Chưa chọn loại hàng (—)</option>
+          </select>
+        </div>
+
+        <div class="filter-result-box" id="durianFilterSummary" hidden>
+          <div class="filter-result-title" id="durianFilterLabel">Kết quả lọc</div>
+          <div class="filter-result-grid">
+            <div class="filter-result-item">
+              <span>Tổng Số Kg</span>
+              <strong id="durianFilterKg">0 Kg</strong>
+            </div>
+            <div class="filter-result-item">
+              <span>Tổng Tiền</span>
+              <strong id="durianFilterMoney">0 ₫</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <table class="sales-table" style="min-width:620px">
+            <thead>
+              <tr>
+                <th style="width:60px">STT</th>
+                <th>Số Kg</th>
+                <th>Loại hàng</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+                <th style="width:130px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="durianList"></tbody>
+          </table>
+        </div>
+        <div id="durianEmpty" class="empty">Chưa có giao dịch bán sầu riêng nào.</div>
+      </div>
+    </section>
+
+    <!-- 3. TRANG BÁN CÀ PHÊ -->
+    <section class="page" id="page-coffee">
+      <div class="intro">
+        <div>
+          <h1>Bán Cà Phê</h1>
+        </div>
+      </div>
+
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+        <div class="stat"><span>Tổng Số Kg</span><strong id="coffeeTotalKg">0 Kg</strong></div>
+        <div class="stat"><span>Tổng Tiền</span><strong id="coffeeTotalMoney">0 ₫</strong></div>
+      </div>
+
+      <div class="panel">
+        <h2>Nhập thông tin bán cà phê</h2>
+              
+        <div class="field">
+          <label for="coffeeKg">Số Kg</label>
+          <input type="number" id="coffeeKg" min="0" step="0.01" placeholder="Nhập số Kg">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="coffeeAmount">Thành tiền</label>
+          <input id="coffeeAmount" readonly placeholder="Tự động tính">
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="coffeeAdd">＋ Thêm Mã Hàng</button>
+          <button class="btn plain" id="coffeeCancel" hidden>Hủy Sửa</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+
+        <div class="field">
+          <label for="coffeePrice">Đơn giá / Kg <small style="color:var(--brand-main)">(Chỉ cần nhập 1 lần)</small></label>
+          <input type="text" inputmode="numeric" id="coffeePrice" placeholder="Nhập đơn giá cà phê / Kg">
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="coffeeSavePrice">Lưu Đơn Giá</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Danh sách bán cà phê</h2>
+          <div class="panel-head-actions">
+            <button class="btn secondary btn-sm" id="coffeeExportExcel" hidden>Xuất Excel</button>
+            <button class="btn danger btn-sm" id="coffeeClearAll" hidden>Xóa Tất Cả</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="sales-table" style="min-width:560px">
+            <thead>
+              <tr>
+                <th style="width:65px">STT</th>
+                <th>Số Kg</th>
+                <th>Đơn giá</th>
+                <th>Thành tiền</th>
+                <th style="width:130px">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="coffeeList"></tbody>
+          </table>
+        </div>
+        <div id="coffeeEmpty" class="empty">Chưa có giao dịch bán cà phê nào.</div>
+      </div>
+    </section>
+
+    <!-- 4. TRANG BÁN TIÊU -->
+    <section class="page" id="page-pepper">
+      <div class="intro">
+        <div>
+          <h1>Bán Tiêu</h1>
+          <p>Khu vực quản lý bán hồ tiêu (đang phát triển).</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="empty">Tính năng Bán tiêu sẽ sớm được cập nhật.</div>
+      </div>
+    </section>
+
+    <!-- 5. TRANG NHẬP XUẤT DATA -->
+    <section class="page" id="page-io">
+      <div class="intro">
+        <div>
+          <h1>Nhập Xuất Data</h1>
+          <p>Sao lưu dữ liệu ra file JSON để chuyển máy và khôi phục lại trên thiết bị mới.</p>
+          <div id="importedJsonFileName" class="imported-file-note" hidden></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Sao Lưu &amp; Khôi Phục Dữ Liệu</h2>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label for="exportJsonFileName">Nhập tên file xuất <small style="color:var(--brand-main)">(Mặc định: YAKEN_WebApp)</small></label>
+          <input type="text" id="exportJsonFileName" placeholder="YAKEN_WebApp" autocomplete="off">
+        </div>
+        <div class="io-btn-group">
+          <button class="btn primary" id="exportJsonBtn" type="button">Xuất File (.json)</button>
+          <button class="btn primary" id="importJsonBtn" type="button">Nhập File (.json)</button>
+          <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>YΛKΞN · Dữ liệu lưu trên thiết bị này</footer>
+</main>
+
+<div class="toast-box" id="toastBox"></div>
+
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-card">
+    <h3>Xác Nhận Xóa</h3>
+    <p id="confirmMessage">Bạn có chắc chắn muốn xóa mục này không?</p>
+    <div class="modal-actions">
+      <button class="btn plain" id="confirmCancel">Hủy</button>
+      <button class="btn danger" id="confirmOk">Xóa</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const YAKEN_KEYS = {
+  durianRows: 'yaken_durian_data_v1',
+  durianPrice: 'yaken_durian_price_v1',
+  coffeeRows: 'yaken_coffee_data_v1',
+  coffeePrice: 'yaken_coffee_price_v1'
+};
+
+function formatPriceInput(n) {
+  const num = Number(String(n || "").replace(/\D/g, ""));
+  return num > 0 ? num.toLocaleString("vi-VN") : "";
+}
+function parsePriceInput(v) {
+  return Number(String(v || "").replace(/\D/g, "")) || 0;
+}
+function bindPriceAutoFormat(el, allowZero = false) {
+  el.addEventListener("input", () => {
+    const raw = el.value.replace(/\D/g, "");
+    if (!raw) {
+      el.value = allowZero ? "0" : "";
+      return;
+    }
+    el.value = Number(raw).toLocaleString("vi-VN");
+  });
+}
+
+function exportRowsToExcel(sheetName, fileNamePrefix, aoaData, colWidths) {
+  if (typeof XLSX === "undefined") {
+    showToast("Không tải được thư viện xuất Excel. Kiểm tra kết nối mạng.", true);
+    return;
+  }
+  const ws = XLSX.utils.aoa_to_sheet(aoaData);
+  if (colWidths) ws["!cols"] = colWidths.map(wch => ({ wch }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  const d = new Date();
+  const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  XLSX.writeFile(wb, `${fileNamePrefix}_${dateStr}.xlsx`);
+  showToast("Đã xuất file Excel thành công");
+}
+
+function showToast(msg, isError = false) {
+  const box = document.getElementById("toastBox");
+  const el = document.createElement("div");
+  el.className = "toast" + (isError ? " error" : "");
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity .3s";
+    setTimeout(() => el.remove(), 300);
+  }, 2400);
+}
+
+let confirmCallback = null;
+function askConfirm(message, onConfirm) {
+  document.getElementById("confirmMessage").textContent = message;
+  confirmCallback = onConfirm;
+  document.getElementById("confirmModal").classList.add("open");
+}
+document.getElementById("confirmCancel").addEventListener("click", () => {
+  document.getElementById("confirmModal").classList.remove("open");
+  confirmCallback = null;
+});
+document.getElementById("confirmOk").addEventListener("click", () => {
+  document.getElementById("confirmModal").classList.remove("open");
+  if (typeof confirmCallback === "function") confirmCallback();
+  confirmCallback = null;
+});
+
+const sidebar = document.getElementById("sidebar"), scrim = document.getElementById("scrim");
+function openMenu() { sidebar.classList.add("open"); scrim.classList.add("show"); }
+function closeMenu() { sidebar.classList.remove("open"); scrim.classList.remove("show"); }
+document.getElementById("menuOpen").addEventListener("click", openMenu);
+document.getElementById("menuClose").addEventListener("click", closeMenu);
+scrim.addEventListener("click", closeMenu);
+
+// --- HỆ THỐNG CHUYỂN TAB SLIDE MƯỢT MÀ ---
+const PAGE_ORDER = ["manage", "durian", "coffee", "pepper", "io"];
+let currentPageId = "manage";
+let isPageTransitioning = false;
+
+function switchToPage(pageId) {
+  if (!pageId || pageId === currentPageId) {
+    closeMenu();
+    return;
+  }
+
+  const nextEl = document.getElementById("page-" + pageId);
+  const prevEl = document.getElementById("page-" + currentPageId);
+  if (!nextEl || !prevEl) return;
+
+  // Cập nhật trạng thái nút Tab trong Sidebar
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.page === pageId));
+
+  // Làm mới Dashboard nếu quay về trang chủ
+  if (pageId === "manage" && typeof window.refreshYakenDashboard === "function") {
+    window.refreshYakenDashboard();
+  }
+
+  closeMenu();
+
+  // Xác định hướng trượt dựa trên thứ tự trang
+  const oldIdx = PAGE_ORDER.indexOf(currentPageId);
+  const newIdx = PAGE_ORDER.indexOf(pageId);
+  const forward = newIdx > oldIdx;
+
+  // Dọn dẹp các hiệu ứng cũ nếu bấm liên tiếp
+  document.querySelectorAll(".page").forEach(p => {
+    p.classList.remove("is-sliding", "anim-in-right", "anim-out-left", "anim-in-left", "anim-out-right");
+    if (p !== prevEl && p !== nextEl) {
+      p.classList.remove("active");
+    }
+  });
+
+  currentPageId = pageId;
+  isPageTransitioning = true;
+
+  const stage = document.getElementById("pagesStage");
+  const prevHeight = prevEl.offsetHeight;
+  stage.style.minHeight = prevHeight + "px";
+
+  // Trang cũ trượt ra ngoài
+  prevEl.classList.remove("active");
+  prevEl.classList.add("is-sliding", forward ? "anim-out-left" : "anim-out-right");
+
+  // Trang mới trượt vào
+  nextEl.classList.add("active", forward ? "anim-in-right" : "anim-in-left");
+
+  // Cuộn mượt lên đầu trang nếu đang ở dưới sâu
+  if (window.scrollY > 40) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  setTimeout(() => {
+    prevEl.classList.remove("is-sliding", "anim-out-left", "anim-out-right");
+    nextEl.classList.remove("anim-in-right", "anim-in-left");
+    stage.style.minHeight = "";
+    isPageTransitioning = false;
+  }, 350);
+}
+
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => switchToPage(btn.dataset.page));
+});
+
+// Hỗ trợ vuốt ngón tay ngang trên điện thoại để chuyển Tab Slide mượt
+(() => {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let ignoreSwipe = false;
+
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1) return;
+    // Không kích hoạt vuốt chuyển trang khi đang vuốt ngang bảng dữ liệu hoặc mở menu
+    if (e.target.closest(".tablewrap") || sidebar.classList.contains("open")) {
+      ignoreSwipe = true;
+      return;
+    }
+    ignoreSwipe = false;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener("touchend", e => {
+    if (ignoreSwipe || isPageTransitioning || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+
+    // Vuốt ngang rõ rệt (> 75px và độ lệch ngang gấp đôi độ lệch dọc)
+    if (Math.abs(dx) > 75 && Math.abs(dx) > Math.abs(dy) * 2) {
+      const idx = PAGE_ORDER.indexOf(currentPageId);
+      if (dx < 0 && idx < PAGE_ORDER.length - 1) {
+        switchToPage(PAGE_ORDER[idx + 1]); // Vuốt sang trái -> sang trang tiếp theo
+      } else if (dx > 0 && idx > 0) {
+        switchToPage(PAGE_ORDER[idx - 1]); // Vuốt sang phải -> lùi về trang trước
+      }
+    }
+  }, { passive: true });
+})();
+
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function parseJsonRows(val) {
+  if (Array.isArray(val)) return val;
+  if (typeof val === "string") {
+    const parsed = JSON.parse(val || "[]");
+    return Array.isArray(parsed) ? parsed : [];
+  }
+  return [];
+}
+
+function reloadAllModules() {
+  if (typeof window.reloadYakenDurian === "function") window.reloadYakenDurian();
+  if (typeof window.reloadYakenCoffee === "function") window.reloadYakenCoffee();
+  if (typeof window.refreshYakenDashboard === "function") window.refreshYakenDashboard();
+}
+
+// --- LOGIC TRANG NHẬP XUẤT DATA ---
+(() => {
+  const el = id => document.getElementById(id);
+
+  function sanitizeJsonFileName(rawName) {
+    let name = String(rawName || "").trim();
+    name = name.replace(/\.json$/i, "").trim();
+    name = name.replace(/[\\/:*?"<>|]+/g, "_").replace(/\s+/g, "_").replace(/^_+|_+$/g, "");
+    return name || "YAKEN_WebApp";
+  }
+
+  function exportBackupJson() {
+    const payload = {
+      app: "YAKEN_WebApp",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      data: {
+        [YAKEN_KEYS.durianRows]: parseJsonRows(localStorage.getItem(YAKEN_KEYS.durianRows)),
+        [YAKEN_KEYS.durianPrice]: Number(localStorage.getItem(YAKEN_KEYS.durianPrice) || 0),
+        [YAKEN_KEYS.coffeeRows]: parseJsonRows(localStorage.getItem(YAKEN_KEYS.coffeeRows)),
+        [YAKEN_KEYS.coffeePrice]: Number(localStorage.getItem(YAKEN_KEYS.coffeePrice) || 0)
+      }
+    };
+
+    const fileName = sanitizeJsonFileName(el("exportJsonFileName").value);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${fileName}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất file ${fileName}.json`);
+  }
+
+  function applyBackupObject(rawObj) {
+    const src = rawObj && typeof rawObj === "object" && rawObj.data && typeof rawObj.data === "object"
+      ? rawObj.data
+      : rawObj;
+
+    if (!src || typeof src !== "object") {
+      throw new Error("Cấu trúc file JSON không hợp lệ");
+    }
+
+    const hasDurian = Array.isArray(src[YAKEN_KEYS.durianRows]) || Array.isArray(src.durianRows);
+    const hasCoffee = Array.isArray(src[YAKEN_KEYS.coffeeRows]) || Array.isArray(src.coffeeRows);
+    if (!hasDurian && !hasCoffee) {
+      throw new Error("Không tìm thấy dữ liệu Sầu riêng hoặc Cà phê trong file");
+    }
+
+    const durianRows = Array.isArray(src[YAKEN_KEYS.durianRows]) ? src[YAKEN_KEYS.durianRows] : (src.durianRows || []);
+    const coffeeRows = Array.isArray(src[YAKEN_KEYS.coffeeRows]) ? src[YAKEN_KEYS.coffeeRows] : (src.coffeeRows || []);
+    const durianPrice = Number(src[YAKEN_KEYS.durianPrice] ?? src.durianPrice ?? 0) || 0;
+    const coffeePrice = Number(src[YAKEN_KEYS.coffeePrice] ?? src.coffeePrice ?? 0) || 0;
+
+    localStorage.setItem(YAKEN_KEYS.durianRows, JSON.stringify(durianRows));
+    localStorage.setItem(YAKEN_KEYS.coffeeRows, JSON.stringify(coffeeRows));
+    localStorage.setItem(YAKEN_KEYS.durianPrice, String(durianPrice));
+    localStorage.setItem(YAKEN_KEYS.coffeePrice, String(coffeePrice));
+
+    reloadAllModules();
+    showToast("Đã khôi phục dữ liệu từ file JSON");
+  }
+
+  el("exportJsonBtn").addEventListener("click", exportBackupJson);
+  el("importJsonBtn").addEventListener("click", () => {
+    const input = el("importJsonInput");
+    input.value = "";
+    input.click();
+  });
+  function showImportedFileBadge(fileName) {
+    const badge = el("importedJsonFileName");
+    if (!badge) return;
+    badge.innerHTML = `<span>📄</span><span>${escHtml(fileName)}</span>`;
+    badge.hidden = false;
+  }
+
+  el("importJsonInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ""));
+        applyBackupObject(parsed);
+        showImportedFileBadge(file.name);
+      } catch (err) {
+        showToast(err && err.message ? err.message : "File JSON không đọc được", true);
+      }
+    };
+    reader.onerror = () => showToast("Lỗi khi đọc file đã chọn", true);
+    reader.readAsText(file, "utf-8");
+  });
+})();
+
+// --- 1. LOGIC DASHBOARD QLTHNS-YAKEN (ĐỒNG BỘ TỪ BÁN SẦU RIÊNG & BÁN CÀ PHÊ) ---
+(() => {
+  const DURIAN_STORE = YAKEN_KEYS.durianRows;
+  const DURIAN_PRICE = YAKEN_KEYS.durianPrice;
+  const COFFEE_STORE = YAKEN_KEYS.coffeeRows;
+  const COFFEE_PRICE = YAKEN_KEYS.coffeePrice;
+
+  let activeCropFilter = 'ALL';
+
+  const el = id => document.getElementById(id);
+  const fmtMoney = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
+  const fmtKg = n => Number(Number(n || 0).toFixed(2)).toLocaleString('vi-VN') + ' Kg';
+
+  function readRows(key) {
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(data) ? data : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderDashboard() {
+    const durianRows = readRows(DURIAN_STORE);
+    const coffeeRows = readRows(COFFEE_STORE);
+    const savedDurianPrice = Number(localStorage.getItem(DURIAN_PRICE) || 0);
+    const savedCoffeePrice = Number(localStorage.getItem(COFFEE_PRICE) || 0);
+
+    const durianKg = durianRows.reduce((s, r) => s + Number(r.kg || 0), 0);
+    const durianMoney = durianRows.reduce((s, r) => s + Number(r.amount || 0), 0);
+
+    const coffeeKg = coffeeRows.reduce((s, r) => s + Number(r.kg || 0), 0);
+    const coffeeMoney = coffeeRows.reduce((s, r) => s + Number(r.amount || 0), 0);
+
+    const totalKg = durianKg + coffeeKg;
+    const totalMoney = durianMoney + coffeeMoney;
+    const totalCodes = durianRows.length + coffeeRows.length;
+
+    const durianPct = totalMoney > 0 ? Math.round((durianMoney / totalMoney) * 100) : 0;
+    const coffeePct = totalMoney > 0 ? (100 - durianPct) : 0;
+
+    // Vòng tròn sóng nước tổng hợp
+    el('dashTotalMoney').textContent = fmtMoney(totalMoney);
+    el('dashTotalCodes').textContent = `${totalCodes.toLocaleString('vi-VN')} mã`;
+    el('dashTotalKg').textContent = fmtKg(totalKg);
+    el('dashAvgOrder').textContent = fmtMoney(totalCodes > 0 ? totalMoney / totalCodes : 0);
+    el('dashAvgPrice').textContent = `${fmtMoney(totalKg > 0 ? totalMoney / totalKg : 0)}/Kg`;
+
+    const waveHeight = totalMoney > 0 ? Math.max(36, Math.min(82, durianPct)) : 32;
+    el('dashWaveFill').style.setProperty('--wave-level', `${waveHeight}%`);
+
+    // Biểu đồ tròn Donut
+    if (totalMoney > 0) {
+      el('dashDonutRing').style.background = `conic-gradient(#16a34a 0% ${durianPct}%, #d97706 ${durianPct}% 100%)`;
+      el('dashDonutCenterPct').textContent = `${durianPct}% / ${coffeePct}%`;
+    } else {
+      el('dashDonutRing').style.background = 'conic-gradient(#cbd5e1 0% 100%)';
+      el('dashDonutCenterPct').textContent = '0%';
+    }
+
+    el('dashDurianMoney').textContent = fmtMoney(durianMoney);
+    el('dashDurianPctBadge').textContent = `${durianPct}%`;
+    el('dashDurianSub').textContent = `${fmtKg(durianKg)} · ${durianRows.length.toLocaleString('vi-VN')} mã hàng`;
+
+    el('dashCoffeeMoney').textContent = fmtMoney(coffeeMoney);
+    el('dashCoffeePctBadge').textContent = `${coffeePct}%`;
+    el('dashCoffeeSub').textContent = `${fmtKg(coffeeKg)} · ${coffeeRows.length.toLocaleString('vi-VN')} mã hàng`;
+
+    el('dashDurianShare').textContent = `${durianPct}%`;
+    el('dashDurianKgCard').textContent = fmtKg(durianKg);
+    el('dashDurianSavedPrice').textContent = savedDurianPrice > 0 ? `${fmtMoney(savedDurianPrice)}/Kg` : 'Chưa lưu';
+
+    el('dashCoffeeShare').textContent = `${coffeePct}%`;
+    el('dashCoffeeKgCard').textContent = fmtKg(coffeeKg);
+    el('dashCoffeeSavedPrice').textContent = savedCoffeePrice > 0 ? `${fmtMoney(savedCoffeePrice)}/Kg` : 'Chưa lưu';
+
+    // Vòng tròn tiến độ phân loại Sầu riêng
+    el('dashDurianTypeCount').textContent = `${durianRows.length.toLocaleString('vi-VN')} mã`;
+    const typeGroups = [
+      { key: 'Hàng Kem', label: 'Hàng Kem', color: '#16a34a' },
+      { key: 'Hàng 2 Nhập 1', label: 'Hàng 2 Nhập 1', color: '#0284c7' },
+      { key: '__EMPTY__', label: 'Chưa chọn loại', color: '#64748b' }
+    ];
+
+    el('dashDurianTypes').innerHTML = typeGroups.map(g => {
+      const matched = durianRows.filter(r => {
+        const t = String(r.type || '').trim();
+        return g.key === '__EMPTY__' ? !t : t === g.key;
+      });
+      const gKg = matched.reduce((s, r) => s + Number(r.kg || 0), 0);
+      const gMoney = matched.reduce((s, r) => s + Number(r.amount || 0), 0);
+      const share = durianMoney > 0 ? Math.round((gMoney / durianMoney) * 100) : 0;
+      return `
+        <div class="split-circle-card">
+          <div class="mini-donut" style="background:conic-gradient(${g.color} 0% ${share}%, #dbe6f4 ${share}% 100%)">
+            <span>${share}%</span>
+          </div>
+          <div class="split-info">
+            <strong>${escHtml(g.label)}</strong>
+            <div class="split-money">${fmtMoney(gMoney)}</div>
+            <div class="split-kg">${fmtKg(gKg)} · ${matched.length} mã</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Nhật ký giao dịch tổng hợp
+    const combined = [
+      ...durianRows.map(r => ({
+        id: Number(r.id || 0),
+        crop: 'durian',
+        cropName: 'Sầu riêng',
+        subType: String(r.type || '').trim() || '—',
+        kg: Number(r.kg || 0),
+        price: Number(r.price || 0),
+        amount: Number(r.amount || 0)
+      })),
+      ...coffeeRows.map(r => ({
+        id: Number(r.id || 0),
+        crop: 'coffee',
+        cropName: 'Cà phê',
+        subType: 'Cà phê',
+        kg: Number(r.kg || 0),
+        price: Number(r.price || 0),
+        amount: Number(r.amount || 0)
+      }))
+    ].sort((a, b) => b.id - a.id);
+
+    const visibleTx = activeCropFilter === 'ALL'
+      ? combined
+      : combined.filter(item => item.crop === activeCropFilter);
+
+    el('dashTxBody').innerHTML = visibleTx.map((item, idx) => {
+      const stt = idx + 1;
+      const fillClass = stt % 5 === 0 ? ' class="row-step-5"' : '';
+      return `
+        <tr${fillClass}>
+          <td><strong>${stt}</strong></td>
+          <td><span class="badge-crop ${item.crop}"><span class="dot ${item.crop}"></span>${item.cropName}</span></td>
+          <td>${escHtml(item.subType)}</td>
+          <td>${Number(item.kg).toLocaleString('vi-VN')} Kg</td>
+          <td>${fmtMoney(item.price)}</td>
+          <td><strong>${fmtMoney(item.amount)}</strong></td>
+        </tr>
+      `;
+    }).join('');
+
+    el('dashTxEmpty').style.display = visibleTx.length ? 'none' : 'block';
+  }
+
+  // Nút chuyển nhanh sang trang Sầu riêng / Cà phê (Slide mượt)
+  document.querySelectorAll('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => switchToPage(btn.dataset.goto));
+  });
+
+  // Lọc bảng tổng hợp
+  el('dashCropFilter').addEventListener('click', e => {
+    const btn = e.target.closest('[data-crop]');
+    if (!btn) return;
+    activeCropFilter = btn.dataset.crop;
+    el('dashCropFilter').querySelectorAll('.pill-btn').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    renderDashboard();
+  });
+
+  window.refreshYakenDashboard = renderDashboard;
+  window.addEventListener('storage', renderDashboard);
+  renderDashboard();
+})();
+
+// --- 2. LOGIC BÁN SẦU RIÊNG ---
+(() => {
+  const STORE = YAKEN_KEYS.durianRows;
+  const PRICE = YAKEN_KEYS.durianPrice;
+  let rows = [];
+  let price = 0;
+  let editId = null;
+
+  const el = id => document.getElementById(id);
+  const fmtMoney = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
+  const fmtKg = n => Number(Number(n || 0).toFixed(2)).toLocaleString('vi-VN') + ' Kg';
+
+  function loadDurianState() {
+    try {
+      rows = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (!Array.isArray(rows)) rows = [];
+    } catch { rows = []; }
+    price = Number(localStorage.getItem(PRICE) || 0);
+    editId = null;
+    el('durianPrice').value = formatPriceInput(price);
+    el('durianKg').value = '';
+    el('durianAmount').value = '';
+    el('durianType').value = '';
+    el('durianAdd').textContent = '＋ Thêm Mã Hàng';
+    el('durianCancel').hidden = true;
+    draw();
+  }
+
+  bindPriceAutoFormat(el('durianPrice'));
+
+  function getFilteredRows() {
+    const mode = el('durianFilterType').value;
+    if (mode === 'ALL') return rows;
+    if (mode === '__EMPTY__') return rows.filter(r => !String(r.type || '').trim());
+    return rows.filter(r => String(r.type || '') === mode);
+  }
+
+  function resetDurianEdit() {
+    editId = null;
+    price = Number(localStorage.getItem(PRICE) || price);
+    el('durianPrice').value = formatPriceInput(price);
+    el('durianKg').value = '';
+    el('durianAmount').value = '';
+    el('durianType').value = '';
+    el('durianAdd').textContent = '＋ Thêm Mã Hàng';
+    el('durianCancel').hidden = true;
+  }
+
+  function calc() {
+    const kg = Number(el('durianKg').value || 0);
+    el('durianAmount').value = kg > 0 ? fmtMoney(kg * price) : '';
+  }
+
+  function draw() {
+    const mode = el('durianFilterType').value;
+    const viewRows = getFilteredRows();
+
+    el('durianList').innerHTML = viewRows.map((r, index) => {
+      const stt = index + 1;
+      const fillClass = stt % 5 === 0 ? ' class="row-step-5"' : '';
+      return `
+        <tr${fillClass}>
+          <td><strong>${stt}</strong></td>
+          <td>${Number(r.kg).toLocaleString('vi-VN')} Kg</td>
+          <td>${escHtml(r.type || '—')}</td>
+          <td>${fmtMoney(r.price)}</td>
+          <td><strong>${fmtMoney(r.amount)}</strong></td>
+          <td>
+            <div class="rowactions">
+              <button class="secondary" data-edit="${r.id}">Sửa</button>
+              <button class="danger" data-del="${r.id}">Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const isFiltered = mode !== 'ALL';
+    el('durianFilterSummary').hidden = !isFiltered;
+    if (isFiltered) {
+      const labelText = mode === '__EMPTY__' ? 'Chưa chọn loại hàng (—)' : mode;
+      const fKg = viewRows.reduce((a, r) => a + Number(r.kg), 0);
+      const fMoney = viewRows.reduce((a, r) => a + Number(r.amount), 0);
+      el('durianFilterLabel').textContent = `Kết quả lọc: ${labelText} (${viewRows.length.toLocaleString('vi-VN')} mã)`;
+      el('durianFilterKg').textContent = fmtKg(fKg);
+      el('durianFilterMoney').textContent = fmtMoney(fMoney);
+    }
+
+    el('durianCountBadge').textContent = `${viewRows.length.toLocaleString('vi-VN')} Mã`;
+    el('durianEmpty').textContent = rows.length
+      ? 'Không có giao dịch nào khớp với loại hàng đã lọc.'
+      : 'Chưa có giao dịch bán sầu riêng nào.';
+    el('durianEmpty').style.display = viewRows.length ? 'none' : 'block';
+    el('durianExportExcel').hidden = viewRows.length === 0;
+    el('durianClearAll').hidden = rows.length === 0;
+    el('durianTotalKg').textContent = fmtKg(rows.reduce((a, r) => a + Number(r.kg), 0));
+    el('durianTotalMoney').textContent = fmtMoney(rows.reduce((a, r) => a + Number(r.amount), 0));
+    if (typeof window.refreshYakenDashboard === 'function') window.refreshYakenDashboard();
+  }
+
+  el('durianFilterType').addEventListener('change', draw);
+
+  el('durianExportExcel').addEventListener('click', () => {
+    const viewRows = getFilteredRows();
+    if (!viewRows.length) return;
+    const mode = el('durianFilterType').value;
+    const suffix = mode === 'ALL' ? '' : (mode === '__EMPTY__' ? '_Chua_Chon_Loai' : `_${mode.replace(/\s+/g, '_')}`);
+    const header = ['STT', 'Số Kg', 'Loại hàng', 'Đơn giá (₫)', 'Thành tiền (₫)'];
+    const body = viewRows.map((r, index) => [index + 1, Number(r.kg), r.type || '', Number(r.price), Number(r.amount)]);
+    const totalKg = Number(viewRows.reduce((a, r) => a + Number(r.kg), 0).toFixed(2));
+    const totalMoney = viewRows.reduce((a, r) => a + Number(r.amount), 0);
+    const footer = ['TỔNG CỘNG', totalKg, '', '', totalMoney];
+    exportRowsToExcel('Ban Sau Rieng', `Ban_Sau_Rieng${suffix}`, [header, ...body, footer], [10, 15, 18, 18, 20]);
+  });
+
+  function save() {
+    localStorage.setItem(STORE, JSON.stringify(rows));
+    draw();
+  }
+
+  el('durianKg').addEventListener('input', calc);
+  el('durianKg').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); el('durianAdd').click(); }
+  });
+
+  el('durianSavePrice').addEventListener('click', () => {
+    const n = parsePriceInput(el('durianPrice').value);
+    if (n <= 0) {
+      showToast('Vui lòng nhập đơn giá sầu riêng hợp lệ', true);
+      el('durianPrice').focus();
+      return;
+    }
+    price = n;
+    el('durianPrice').value = formatPriceInput(price);
+    localStorage.setItem(PRICE, String(price));
+    calc();
+    if (typeof window.refreshYakenDashboard === 'function') window.refreshYakenDashboard();
+    showToast('Đã lưu đơn giá sầu riêng');
+    el('durianKg').focus();
+  });
+
+  el('durianAdd').addEventListener('click', () => {
+    const kg = Number(el('durianKg').value);
+    const type = el('durianType').value;
+    if (price <= 0) {
+      showToast('Vui lòng nhập và lưu đơn giá trước', true);
+      el('durianPrice').focus();
+      return;
+    }
+    if (kg <= 0) {
+      showToast('Vui lòng nhập số Kg hợp lệ', true);
+      el('durianKg').focus();
+      return;
+    }
+
+    const amount = Math.round(kg * price);
+    if (editId !== null) {
+      rows = rows.map(r => r.id === editId ? { ...r, kg, type, price, amount } : r);
+      editId = null;
+      el('durianAdd').textContent = '＋ Thêm Mã Hàng';
+      showToast('Đã cập nhật mã hàng sầu riêng');
+    } else {
+      rows.unshift({ id: Date.now(), kg, type, price, amount });
+      showToast('Đã thêm mã hàng sầu riêng');
+    }
+
+    save();
+    el('durianKg').value = '';
+    el('durianAmount').value = '';
+    el('durianType').value = '';
+    el('durianCancel').hidden = true;
+    el('durianKg').focus();
+  });
+
+  el('durianList').addEventListener('click', e => {
+    let id = e.target.dataset.edit;
+    if (id) {
+      const r = rows.find(x => String(x.id) === id);
+      if (!r) return;
+      el('durianKg').value = r.kg;
+      el('durianType').value = r.type || '';
+      price = r.price;
+      el('durianPrice').value = formatPriceInput(price);
+      editId = r.id;
+      calc();
+      el('durianAdd').textContent = '✓ Cập Nhật Mã Hàng';
+      el('durianCancel').hidden = false;
+      el('durianKg').focus();
+      return;
+    }
+
+    id = e.target.dataset.del;
+    if (id) {
+      askConfirm('Bạn có chắc muốn xóa giao dịch này?', () => {
+        rows = rows.filter(r => String(r.id) !== id);
+        if (String(editId) === id) resetDurianEdit();
+        save();
+        showToast('Đã xóa giao dịch sầu riêng');
+      });
+    }
+  });
+
+  el('durianClearAll').addEventListener('click', () => {
+    if (!rows.length) return;
+    askConfirm('Bạn có chắc muốn xóa toàn bộ danh sách bán sầu riêng?', () => {
+      rows = [];
+      resetDurianEdit();
+      save();
+      showToast('Đã xóa toàn bộ danh sách sầu riêng');
+    });
+  });
+
+  el('durianCancel').addEventListener('click', resetDurianEdit);
+
+  window.reloadYakenDurian = loadDurianState;
+  loadDurianState();
+})();
+
+// --- 3. LOGIC BÁN CÀ PHÊ ---
+(() => {
+  const STORE = YAKEN_KEYS.coffeeRows;
+  const PRICE = YAKEN_KEYS.coffeePrice;
+  let rows = [];
+  let price = 0;
+  let editId = null;
+
+  const el = id => document.getElementById(id);
+  const fmtMoney = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
+  const fmtKg = n => Number(Number(n || 0).toFixed(2)).toLocaleString('vi-VN') + ' Kg';
+
+  function loadCoffeeState() {
+    try {
+      rows = JSON.parse(localStorage.getItem(STORE) || '[]');
+      if (!Array.isArray(rows)) rows = [];
+    } catch { rows = []; }
+    price = Number(localStorage.getItem(PRICE) || 0);
+    editId = null;
+    el('coffeePrice').value = formatPriceInput(price);
+    el('coffeeKg').value = '';
+    el('coffeeAmount').value = '';
+    el('coffeeAdd').textContent = '＋ Thêm Mã Hàng';
+    el('coffeeCancel').hidden = true;
+    draw();
+  }
+
+  bindPriceAutoFormat(el('coffeePrice'));
+
+  function resetCoffeeEdit() {
+    editId = null;
+    price = Number(localStorage.getItem(PRICE) || price);
+    el('coffeePrice').value = formatPriceInput(price);
+    el('coffeeKg').value = '';
+    el('coffeeAmount').value = '';
+    el('coffeeAdd').textContent = '＋ Thêm Mã Hàng';
+    el('coffeeCancel').hidden = true;
+  }
+
+  function calc() {
+    const kg = Number(el('coffeeKg').value || 0);
+    el('coffeeAmount').value = kg > 0 ? fmtMoney(kg * price) : '';
+  }
+
+  function draw() {
+    el('coffeeList').innerHTML = rows.map((r, index) => {
+      const stt = index + 1;
+      const fillClass = stt % 5 === 0 ? ' class="row-step-5"' : '';
+      return `
+        <tr${fillClass}>
+          <td><strong>${stt}</strong></td>
+          <td>${Number(r.kg).toLocaleString('vi-VN')} Kg</td>
+          <td>${fmtMoney(r.price)}</td>
+          <td><strong>${fmtMoney(r.amount)}</strong></td>
+          <td>
+            <div class="rowactions">
+              <button class="secondary" data-edit="${r.id}">Sửa</button>
+              <button class="danger" data-del="${r.id}">Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    el('coffeeEmpty').style.display = rows.length ? 'none' : 'block';
+    el('coffeeExportExcel').hidden = rows.length === 0;
+    el('coffeeClearAll').hidden = rows.length === 0;
+    el('coffeeTotalKg').textContent = fmtKg(rows.reduce((a, r) => a + Number(r.kg), 0));
+    el('coffeeTotalMoney').textContent = fmtMoney(rows.reduce((a, r) => a + Number(r.amount), 0));
+    if (typeof window.refreshYakenDashboard === 'function') window.refreshYakenDashboard();
+  }
+
+  el('coffeeExportExcel').addEventListener('click', () => {
+    if (!rows.length) return;
+    const header = ['STT', 'Số Kg', 'Đơn giá (₫)', 'Thành tiền (₫)'];
+    const body = rows.map((r, index) => [index + 1, Number(r.kg), Number(r.price), Number(r.amount)]);
+    const totalKg = Number(rows.reduce((a, r) => a + Number(r.kg), 0).toFixed(2));
+    const totalMoney = rows.reduce((a, r) => a + Number(r.amount), 0);
+    const footer = ['TỔNG CỘNG', totalKg, '', totalMoney];
+    exportRowsToExcel('Ban Ca Phe', 'Ban_Ca_Phe', [header, ...body, footer], [10, 15, 18, 20]);
+  });
+
+  function save() {
+    localStorage.setItem(STORE, JSON.stringify(rows));
+    draw();
+  }
+
+  el('coffeeKg').addEventListener('input', calc);
+  el('coffeeKg').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); el('coffeeAdd').click(); }
+  });
+
+  el('coffeeSavePrice').addEventListener('click', () => {
+    const n = parsePriceInput(el('coffeePrice').value);
+    if (n <= 0) {
+      showToast('Vui lòng nhập đơn giá cà phê hợp lệ', true);
+      el('coffeePrice').focus();
+      return;
+    }
+    price = n;
+    el('coffeePrice').value = formatPriceInput(price);
+    localStorage.setItem(PRICE, String(price));
+    calc();
+    if (typeof window.refreshYakenDashboard === 'function') window.refreshYakenDashboard();
+    showToast('Đã lưu đơn giá cà phê');
+    el('coffeeKg').focus();
+  });
+
+  el('coffeeAdd').addEventListener('click', () => {
+    const kg = Number(el('coffeeKg').value);
+    if (price <= 0) {
+      showToast('Vui lòng nhập và lưu đơn giá trước', true);
+      el('coffeePrice').focus();
+      return;
+    }
+    if (kg <= 0) {
+      showToast('Vui lòng nhập số Kg hợp lệ', true);
+      el('coffeeKg').focus();
+      return;
+    }
+
+    const amount = Math.round(kg * price);
+    if (editId !== null) {
+      rows = rows.map(r => r.id === editId ? { ...r, kg, price, amount } : r);
+      editId = null;
+      el('coffeeAdd').textContent = '＋ Thêm Mã Hàng';
+      showToast('Đã cập nhật mã hàng cà phê');
+    } else {
+      rows.unshift({ id: Date.now(), kg, price, amount });
+      showToast('Đã thêm mã hàng cà phê');
+    }
+
+    save();
+    el('coffeeKg').value = '';
+    el('coffeeAmount').value = '';
+    el('coffeeCancel').hidden = true;
+    el('coffeeKg').focus();
+  });
+
+  el('coffeeList').addEventListener('click', e => {
+    let id = e.target.dataset.edit;
+    if (id) {
+      const r = rows.find(x => String(x.id) === id);
+      if (!r) return;
+      el('coffeeKg').value = r.kg;
+      price = r.price;
+      el('coffeePrice').value = formatPriceInput(price);
+      editId = r.id;
+      calc();
+      el('coffeeAdd').textContent = '✓ Cập Nhật Mã Hàng';
+      el('coffeeCancel').hidden = false;
+      el('coffeeKg').focus();
+      return;
+    }
+
+    id = e.target.dataset.del;
+    if (id) {
+      askConfirm('Bạn có chắc muốn xóa giao dịch này?', () => {
+        rows = rows.filter(r => String(r.id) !== id);
+        if (String(editId) === id) resetCoffeeEdit();
+        save();
+        showToast('Đã xóa giao dịch cà phê');
+      });
+    }
+  });
+
+  el('coffeeClearAll').addEventListener('click', () => {
+    if (!rows.length) return;
+    askConfirm('Bạn có chắc muốn xóa toàn bộ danh sách bán cà phê?', () => {
+      rows = [];
+      resetCoffeeEdit();
+      save();
+      showToast('Đã xóa toàn bộ danh sách cà phê');
+    });
+  });
+
+  el('coffeeCancel').addEventListener('click', resetCoffeeEdit);
+
+  window.reloadYakenCoffee = loadCoffeeState;
+  loadCoffeeState();
+})();
+</script>
+</body>
+</html>
